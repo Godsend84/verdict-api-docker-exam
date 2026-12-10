@@ -43,3 +43,13 @@ automatically using GitHub Actions.
 Registry: ghcr.io/godsend84/verdict-api-docker-exam
 
 Each published image is tagged with the corresponding Git commit SHA.
+
+## Published Image
+
+The production image is automatically built, tested, scanned and published to GitHub Container Registry using GitHub Actions.
+
+Pull command:
+
+`docker pull ghcr.io/godsend84/verdict-api-docker-exam:sha-ad8fd7d8a29f76cbaacb73db6ae2e51afb768b20`
+
+[GitHub Container Registry Package](https://github.com/Godsend84/verdict-api-docker-exam/pkgs/container/verdict-api-docker-exam)
