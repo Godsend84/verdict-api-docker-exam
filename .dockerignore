@@ -1,13 +1,22 @@
+# Git repository
 .git/
 .gitignore
+
+# Python environment
 .venv/
 **/__pycache__/
 *.pyc
+
+# Development caches
 .pytest_cache/
 .ruff_cache/
+
+# Environment and secrets
 .env
 .env.*
 secrets/
+
+# Reports and archives
 reports/
 *.tar
 *.tar.gz
