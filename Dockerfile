@@ -17,6 +17,7 @@ WORKDIR /app
 RUN useradd --create-home --uid 1000 appuser
 
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 

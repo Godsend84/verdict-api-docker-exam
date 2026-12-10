@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build-and-test:
@@ -61,6 +62,41 @@ jobs:
         with:
           name: trivy-security-report
           path: reports/trivy-report.txt
+
+      - name: Security quality gate
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache:/root/.cache/trivy \
+            ghcr.io/aquasecurity/trivy:0.77.0 \
+            image --image-src docker --scanners vuln \
+            --severity CRITICAL --exit-code 1 \
+            verdict-api:prod
+
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache:/root/.cache/trivy \
+            ghcr.io/aquasecurity/trivy:0.77.0 \
+            image --image-src docker --scanners vuln \
+            --severity HIGH --ignore-unfixed --exit-code 1 \
+            verdict-api:prod
+
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/docker-exam'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish image to GHCR
+        if: github.ref == 'refs/heads/docker-exam'
+        run: |
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          docker tag verdict-api:prod "$IMAGE_NAME:sha-$GITHUB_SHA"
+
+          docker push "$IMAGE_NAME:sha-$GITHUB_SHA"
 
       - name: Show logs
         if: failure()
