@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.9.2 /uv /bin/uv
+
+WORKDIR /app
+
+# Install test dependencies
+COPY pyproject.toml uv.lock ./
+
+RUN uv sync --frozen --only-dev
+
+# Copy integration tests
+COPY tests/ ./tests/
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+# Prepare report directory
+RUN mkdir -p /reports
+
+ENTRYPOINT ["pytest", "-v", "tests/"]
