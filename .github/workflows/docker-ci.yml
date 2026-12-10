@@ -39,6 +39,29 @@ jobs:
           name: integration-test-report
           path: reports/test-report.txt
 
+      - name: Security scan with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache:/root/.cache/trivy \
+            -v "$(pwd)/reports:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 \
+            image \
+            --image-src docker \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            --format table \
+            --output /reports/trivy-report.txt \
+            verdict-api:prod
+
+      - name: Upload security report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-security-report
+          path: reports/trivy-report.txt
+
       - name: Show logs
         if: failure()
         run: docker compose logs
