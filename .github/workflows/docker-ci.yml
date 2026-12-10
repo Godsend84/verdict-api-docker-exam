@@ -1,0 +1,48 @@
+name: Docker CI
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Prepare configuration
+        run: |
+          cp .env.example .env
+          mkdir -p secrets reports
+          (umask 077; openssl rand -hex 32 > secrets/verdict_api_key.txt)
+          sudo chown 1000:1000 secrets/verdict_api_key.txt
+          chmod 700 secrets
+          rm -f reports/test-report.txt
+
+      - name: Build images
+        run: docker compose --profile test build
+
+      - name: Start services
+        run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Run integration tests
+        run: docker compose --profile test run --rm --no-deps tests
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-report
+          path: reports/test-report.txt
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Cleanup
+        if: always()
+        run: docker compose --profile test down
